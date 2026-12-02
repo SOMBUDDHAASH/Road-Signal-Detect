@@ -327,7 +327,10 @@ def render_audio_alerts(result: PipelineResult, enable_audio: bool):
             enable_speech=True
         )
         if audio_html:
-            st.components.v1.html(audio_html, height=0, width=0)
+            if hasattr(st, "iframe"):
+                st.iframe(audio_html, height=1, width=1, alt="ADAS voice and audio alert")
+            else:
+                st.components.v1.html(audio_html, height=0, width=0)
 
 
 def render_event_log_ui(event_logger: DetectionEventLogger):
@@ -642,7 +645,7 @@ def main():
             # Full Batch Benchmark Evaluation Suite
             st.markdown("##### ⚡ Automated 43-Class Benchmark Evaluation")
             st.caption("Execute an automated batch evaluation across all 129 canonical benchmark samples with active perception pipeline.")
-            if st.button("🚀 Run Full 43-Class Evaluation", use_container_width=True):
+            if st.button("🚀 Run Full 43-Class Evaluation", width="stretch"):
                 with st.spinner("Evaluating all 43 classes against active pipeline..."):
                     suite_files = sorted(glob.glob(os.path.join(sample_dir, "class_*.png")))
                     suite_total = len(suite_files)
@@ -677,7 +680,7 @@ def main():
                     m_dur.metric("Batch Execution Time", f"{suite_dur:.0f} ms ({suite_dur/suite_total:.1f} ms/sample)")
 
                     import pandas as pd
-                    st.dataframe(pd.DataFrame(suite_results), use_container_width=True)
+                    st.dataframe(pd.DataFrame(suite_results), width="stretch")
             chosen_file = None
 
         if chosen_file:
@@ -705,11 +708,11 @@ def main():
 
             with col2:
                 st.markdown("##### 📷 Raw Test Image")
-                st.image(cv2.cvtColor(result.original_frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                st.image(cv2.cvtColor(result.original_frame, cv2.COLOR_BGR2RGB), width="stretch")
 
             with col3:
                 st.markdown("##### 🎯 Model Prediction & HUD")
-                st.image(cv2.cvtColor(result.annotated_frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                st.image(cv2.cvtColor(result.annotated_frame, cv2.COLOR_BGR2RGB), width="stretch")
 
             # Ground Truth vs Prediction Comparison Card
             if gt is not None:
@@ -768,7 +771,7 @@ def main():
                                     "TT100K Code": code,
                                     "Semantic Name": name,
                                     "Probability": f"{prob*100:.2f}%"
-                                } for i, (code, name, prob) in enumerate(tt.top_k)]), use_container_width=True)
+                                } for i, (code, name, prob) in enumerate(tt.top_k)]), width="stretch")
 
             st.markdown("---")
             render_event_log_ui(logger)
@@ -795,10 +798,10 @@ def main():
                 c1, c2 = st.columns(2)
                 with c1:
                     st.markdown("##### 📷 Original Image")
-                    st.image(cv2.cvtColor(result.original_frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                    st.image(cv2.cvtColor(result.original_frame, cv2.COLOR_BGR2RGB), width="stretch")
                 with c2:
                     st.markdown("##### 🎯 Detection & Classification HUD")
-                    st.image(cv2.cvtColor(result.annotated_frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                    st.image(cv2.cvtColor(result.annotated_frame, cv2.COLOR_BGR2RGB), width="stretch")
 
                 m_cols2 = st.columns(4 if "tt100k_ms" in result.latency_ms else 3)
                 m_cols2[0].metric("Signs Detected", result.num_signs_detected)
@@ -851,7 +854,7 @@ def main():
                                         "TT100K Code": code,
                                         "Semantic Name": name,
                                         "Probability": f"{prob*100:.2f}%"
-                                    } for i, (code, name, prob) in enumerate(tt.top_k)]), use_container_width=True)
+                                    } for i, (code, name, prob) in enumerate(tt.top_k)]), width="stretch")
 
                 st.markdown("---")
                 render_event_log_ui(logger)
@@ -959,7 +962,7 @@ def main():
 
                     logger.log_detections(result.detections)
 
-                    st_video.image(cv2.cvtColor(result.annotated_frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                    st_video.image(cv2.cvtColor(result.annotated_frame, cv2.COLOR_BGR2RGB), width="stretch")
                     m_signs.metric("Visible Signs", result.num_signs_detected)
                     m_speed.metric("Active Speed", result.active_speed_limit or "None")
                     m_det.metric("Detect Time", f"{result.latency_ms['detect_ms']:.1f} ms")
@@ -1010,7 +1013,7 @@ def main():
                 result = pipeline.process_frame(screen_frame, conf_threshold=conf_thresh)
                 logger.log_detections(result.detections)
 
-                st_screen.image(cv2.cvtColor(result.annotated_frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                st_screen.image(cv2.cvtColor(result.annotated_frame, cv2.COLOR_BGR2RGB), width="stretch")
                 m_s1.metric("Visible Signs", result.num_signs_detected)
                 m_s2.metric("Active Speed", result.active_speed_limit or "None")
                 m_s3.metric("Latency", f"{result.total_latency_ms:.1f} ms")
@@ -1063,7 +1066,7 @@ def main():
                     result = pipeline.process_frame(frame, conf_threshold=conf_thresh)
                     logger.log_detections(result.detections)
 
-                    st_yt.image(cv2.cvtColor(result.annotated_frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                    st_yt.image(cv2.cvtColor(result.annotated_frame, cv2.COLOR_BGR2RGB), width="stretch")
                     my1.metric("Signs Detected", result.num_signs_detected)
                     my2.metric("Active Speed", result.active_speed_limit or "None")
                     my3.metric("Latency", f"{result.total_latency_ms:.1f} ms")
@@ -1129,7 +1132,7 @@ def main():
                 "Description": s.description
             } for s in filtered_signs])
 
-            st.dataframe(df_signs, use_container_width=True, height=450)
+            st.dataframe(df_signs, width="stretch", height=450)
             st.caption(f"Showing {len(filtered_signs)} of {len(COMMON_ROAD_SIGNS_100)} standardized international traffic signs.")
 
         with tab2:
@@ -1163,7 +1166,7 @@ def main():
                     c_p1, c_p2 = st.columns(2)
                     with c_p1:
                         st.markdown("##### 📷 Uploaded Image")
-                        st.image(cv2.cvtColor(crop_img, cv2.COLOR_BGR2RGB), use_container_width=True)
+                        st.image(cv2.cvtColor(crop_img, cv2.COLOR_BGR2RGB), width="stretch")
 
                     with c_p2:
                         st.markdown("##### 🔬 Secondary Diagnostic Analysis")
@@ -1230,7 +1233,7 @@ def main():
                     "Category": "Prohibitory" if code.startswith("p") else ("Warning" if code.startswith("w") else ("Indicatory" if code.startswith("i") else "Other"))
                 } for idx, code in enumerate(filtered_codes)])
 
-                st.dataframe(df_tt, use_container_width=True, height=400)
+                st.dataframe(df_tt, width="stretch", height=400)
                 st.caption(f"Displaying {len(filtered_codes)} of 221 total TT100K classes.")
 
             with c_tt_sub2:
@@ -1284,7 +1287,7 @@ def main():
                                 "TT100K Code": code,
                                 "Semantic Name": name,
                                 "Probability": f"{prob*100:.2f}%"
-                            } for i, (code, name, prob) in enumerate(tt_res.top_k)]), use_container_width=True)
+                            } for i, (code, name, prob) in enumerate(tt_res.top_k)]), width="stretch")
 
     # =========================================================================
     # CUSTOM DATASET & TRAINING ENGINE

@@ -5,7 +5,7 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-red.svg)](https://pytorch.org/)
 [![Ultralytics](https://img.shields.io/badge/Ultralytics-YOLOv8-blueviolet.svg)](https://ultralytics.com/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-1.0-teal.svg)](https://fastapi.tiangolo.com/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.30%2B-red.svg)](https://streamlit.io/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.57%2B-red.svg)](https://streamlit.io/)
 [![GTSRB Accuracy](https://img.shields.io/badge/GTSRB-97.27%25%20(51%2C882%20Archive)-blue.svg)](#-empirical-benchmarks)
 [![Secondary Model](https://img.shields.io/badge/Secondary-TT100K%20(221%20Classes)-purple.svg)](#-tt100k-secondary-perception-model--consensus-engine)
 [![Tests](https://img.shields.io/badge/Tests-72%20passed%20(100%25)-brightgreen.svg)](#-automated-testing)
